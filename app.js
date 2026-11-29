@@ -7,7 +7,7 @@
   var Store = window.MemoStore;
   var idb = window.MemoIdb;
   var U = window.MemoUtil;
-  var APP_VERSION = '1.3.1';
+  var APP_VERSION = '1.3.2';
   window.__appVersion = APP_VERSION;   // index.html 의 버전 가드가 비교하는 값
 
   var SET_KEY = 'memo.settings.v1';
@@ -31,6 +31,10 @@
 
   var els = {};
   var blobUrls = new Map();
+  /* 맨 아래(최신)에 붙어 있는지 — 4개 탭 모두 아래가 최신이라, 그림이 늦게 로드되거나
+   * 분류 칩을 눌러 다시 그려도 사용자가 보고 있던 맨 아래를 놓지 않게 한다. */
+  var stickBottom = true;
+  var stickUntil = 0;
   var state = {
     memos: [],
     view: 'photos',
@@ -571,6 +575,8 @@
   function scrollToBottom(smooth) {
     var s = els.scroller;
     if (!s) return;
+    stickBottom = true;
+    stickUntil = Date.now() + (smooth ? 900 : 150);
     if (smooth && 'scrollBehavior' in document.documentElement.style) {
       s.scrollTo({ top: s.scrollHeight, behavior: 'smooth' });
     } else {
@@ -628,8 +634,12 @@
       var path = elImg.getAttribute('data-path') || '';
       resolveImage({ key: key, url: remote, path: path }).then(function (url) {
         if (url) {
+          elImg.addEventListener('load', function () {
+            if (stickBottom) scrollToBottom(false);
+          });
           elImg.src = url;
           elImg.classList.remove('loading');
+          if (stickBottom) requestAnimationFrame(function () { if (stickBottom) scrollToBottom(false); });
         } else {
           elImg.classList.add('missing');
         }
@@ -1308,7 +1318,7 @@
     hydrateImages();
   }
 
-  /* 🕒 타임라인 탭 = 사진·링크·글자 메모 구분 없이 전부를 최신순(맨 위가 가장 최근)으로 모아 본다 */
+  /* 🕒 타임라인 탭 = 사진·링크·글자 메모 구분 없이 전부를 시간순(맨 아래가 가장 최근)으로 모아 본다 */
   function feedTime(m) {
     var t = new Date(m.updated_at || m.created_at).getTime();
     return isNaN(t) ? 0 : t;
@@ -1324,9 +1334,9 @@
     els.scroller.classList.remove('alt-mode');
 
     var sorted = list.slice().sort(function (a, b) {
-      var d = feedTime(b) - feedTime(a);
+      var d = feedTime(a) - feedTime(b);
       if (d) return d;
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
     });
 
     if (!sorted.length) {
@@ -1335,7 +1345,7 @@
     }
 
     var head = el('div', 'feed-head');
-    head.appendChild(el('span', '', '🕒 최신순 · ' + sorted.length + '건'));
+    head.appendChild(el('span', '', '🕒 타임라인 · ' + sorted.length + '건'));
     els.timeline.appendChild(head);
 
     var lastKey = null;
@@ -1392,7 +1402,8 @@
     els.scroller.classList.add('alt-mode');
 
     var cells = [];
-    list.slice().sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); })
+    /* 아래가 최신 — 오래된 사진부터 위로 쌓고 맨 아래에 가장 최근 사진이 온다 */
+    list.slice().sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); })
       .forEach(function (m) {
         (m.images || []).forEach(function (img, idx) {
           cells.push({ memo: m, img: img, index: idx });
@@ -1498,7 +1509,8 @@
     list.forEach(function (m) {
       (m.links || []).forEach(function (l) { items.push({ memo: m, link: l }); });
     });
-    items.sort(function (a, b) { return new Date(b.memo.created_at) - new Date(a.memo.created_at); });
+    /* 아래가 최신 — 오래된 링크부터 위로 쌓고 맨 아래에 가장 최근 링크가 온다 */
+    items.sort(function (a, b) { return new Date(a.memo.created_at) - new Date(b.memo.created_at); });
 
     /* 분류 칩 — 링크가 0건이어도 상단에 보여 준다 */
     els.altView.appendChild(linkCatRow(items));
@@ -1597,6 +1609,8 @@
   function render() {
     var list = filteredMemos();
     var memoOnly = list.filter(isMemoTabMemo);
+    /* 다시 그리기 전에 '맨 아래에 붙어 있었는지'를 먼저 본다 — 새로 그린 뒤에는 높이가 달라져 판단할 수 없다 */
+    var keepBottom = stickBottom || isNearBottom();
     renderTagbar(memoOnly);
     els.timeline.classList.remove('hidden');
 
@@ -1608,7 +1622,7 @@
         return !(m.images || []).length && !memoCategoryOfMemo(m);
       }));
     } else if (state.view === 'timeline') {
-      // 🕒 타임라인 탭 = 사진·링크·글자 메모 전부 최신순
+      // 🕒 타임라인 탭 = 사진·링크·글자 메모 전부 시간순(맨 아래가 최신)
       renderFeed(list);
     } else {
       renderTimeline(state.memoCat
@@ -1618,7 +1632,14 @@
 
     var total = state.memos.filter(function (m) { return !m.deleted; }).length;
     els.countBadge.textContent = total ? String(total) : '';
-    els.jumpLatest.classList.toggle('hidden', isNearBottom() || state.view !== 'memo');
+    if (els.jumpLatest) {
+      els.jumpLatest.textContent = state.view === 'photos' ? '최신 사진 ↓'
+        : state.view === 'links' ? '최신 링크 ↓'
+        : '최신 메시지 ↓';
+    }
+    /* 4개 탭 모두 아래가 최신 — 보고 있던 맨 아래를 놓지 않는다(분류 칩·검색도 포함) */
+    if (keepBottom) scrollToBottom(false);
+    if (els.jumpLatest) els.jumpLatest.classList.toggle('hidden', isNearBottom());
   }
 
   /* ---------------------------------------------------------- */
@@ -2096,8 +2117,7 @@
       updateMemoCatBar();
       updateLinkCatBar();
       render();
-      if (landing === 'timeline') els.scroller.scrollTop = 0;
-      else scrollToBottom(true);
+      scrollToBottom(true);   // 보낸 글이 맨 아래에 붙는다(4개 탭 공통)
       if (memoCategory && U.parseLinks(text).length) toast('📝 메모로 저장했어요');
     }).catch(function (e) {
       console.error(e);
@@ -2452,10 +2472,9 @@
     syncViewTabs();
     updateMemoCatBar();
     updateLinkCatBar();
-    var near = isNearBottom();
     render();
-    if (view === 'timeline') els.scroller.scrollTop = 0;   // 최신 항목이 맨 위
-    else if (near && view === 'memo') scrollToBottom(false);
+    /* 4개 탭 모두 맨 아래가 최신 — 탭을 바꾸면 바로 최신 항목이 보이게 내려간다 */
+    scrollToBottom(false);
   }
 
   function bindEvents() {
@@ -2539,8 +2558,17 @@
 
     els.jumpLatest.addEventListener('click', function () { scrollToBottom(true); });
     els.scroller.addEventListener('scroll', function () {
-      els.jumpLatest.classList.toggle('hidden', isNearBottom() || state.view !== 'memo');
+      if (Date.now() > stickUntil) stickBottom = isNearBottom();
+      els.jumpLatest.classList.toggle('hidden', isNearBottom());
     });
+
+    /* 사진·링크는 그림이 늦게 로드되며 높이가 바뀐다 — 맨 아래를 보고 있었다면 다시 붙여 준다 */
+    if (typeof ResizeObserver === 'function') {
+      var ro = new ResizeObserver(function () {
+        if (stickBottom) scrollToBottom(false);
+      });
+      [els.timeline, els.altView].forEach(function (n) { if (n) ro.observe(n); });
+    }
 
     // 붙여넣기 이미지
     document.addEventListener('paste', function (e) {
@@ -2800,7 +2828,7 @@
       var near = isNearBottom();
       state.memos = memos;
       render();
-      if (near && state.view !== 'timeline') scrollToBottom(false);
+      if (near) scrollToBottom(false);
     });
 
     Store.onStatus(function (st) {
