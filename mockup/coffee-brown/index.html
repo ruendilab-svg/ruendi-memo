@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>브라운 시그니처 · 1kg 원두 파우치 3D 목업 · RUENDI</title>
+<meta name="description" content="커피기업 브라운 시그니처(BROWN SIGNATURE) 1kg 원두 파우치 디자인의 실물 치수(145 × 400 × 85 mm) 3D 목업. 앞면·뒷면 인쇄면과 M방 옆면, 무광 필름 질감을 360°로 확인합니다." />
+<meta name="theme-color" content="#efebe3" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23201f1c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23f6f4ef' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css?v=1" />
+<link rel="preconnect" href="https://unpkg.com" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ 뷰어 ============ -->
+  <section class="viewer" id="viewer">
+    <div class="viewer-badge">
+      <span class="brand">RUENDI</span>
+      <span class="dot"></span>
+      <span>3D 목업</span>
+    </div>
+
+    <div class="viewer-hud" id="hud">
+      <strong>브라운 시그니처 · 1kg</strong>
+      <span>145 × 400 × 85 mm · 무광</span>
+    </div>
+
+    <div class="viewer-hint" id="hint">
+      드래그로 360° 회전 · 휠/핀치로 확대
+    </div>
+
+    <div class="boot-error" id="boot-error" hidden>
+      <strong>3D 뷰어를 불러오지 못했습니다.</strong>
+      <p id="boot-error-msg"></p>
+      <p class="muted">네트워크 상태를 확인한 뒤 페이지를 새로고침해 주세요.</p>
+    </div>
+
+    <div class="loading" id="loading"><span></span>3D 뷰어 준비 중…</div>
+  </section>
+
+  <!-- ============ 제어 패널 ============ -->
+  <aside class="panel" id="panel">
+    <header class="panel-head">
+      <div>
+        <p class="eyebrow">BROWN SIGNATURE · 1KG</p>
+        <h1>1kg 원두 파우치</h1>
+      </div>
+      <span class="chip" id="chip-mat">무광</span>
+    </header>
+
+    <section class="group">
+      <p class="pad-name">브라운 시그니처 · 1kg 원두 파우치</p>
+      <p class="pad-spec">145 × 400 × 85 mm · 무광</p>
+      <p class="note">
+        커피기업 <b>브라운 시그니처</b> 1kg 원두 파우치(양면 인쇄) ·
+        실제 인쇄 치수를 <b>1 unit = 1 mm</b>로 모델링했습니다.
+        양쪽 옆면은 M방(사이드 가셋) 접힘 주름, 상단 14 mm 열접착 실링 포함입니다.
+      </p>
+    </section>
+
+    <!-- 뷰 프리셋 -->
+    <section class="group">
+      <h2>뷰 프리셋</h2>
+      <div class="btn-row" role="group" aria-label="뷰 프리셋">
+        <button type="button" class="btn active" data-view="iso">등각</button>
+        <button type="button" class="btn" data-view="front">정면</button>
+        <button type="button" class="btn" data-view="back">뒷면</button>
+        <button type="button" class="btn" data-view="side">옆면</button>
+        <button type="button" class="btn btn-reset" data-view="reset">리셋</button>
+      </div>
+    </section>
+
+    <!-- 바탕 질감 · 포인트 후가공 -->
+    <section class="group">
+      <h2>바탕 질감</h2>
+      <div class="btn-row btn-row-2" role="group" aria-label="바탕 질감">
+        <button type="button" class="btn active" data-base="matte">무광</button>
+        <button type="button" class="btn" data-base="gloss">유광</button>
+      </div>
+
+      <h2 class="mt">포인트 후가공 <span class="unit" id="finish-unit">잉크 영역만</span></h2>
+      <div class="btn-row btn-row-3" role="group" aria-label="포인트 후가공">
+        <button type="button" class="btn active" data-finish="none">없음</button>
+        <button type="button" class="btn" data-finish="emboss">먹박</button>
+        <button type="button" class="btn" data-finish="gold">금박</button>
+        <button type="button" class="btn" data-finish="silver">은박</button>
+        <button type="button" class="btn" data-finish="holo">홀로그램</button>
+        <button type="button" class="btn" data-finish="spot">부분 유광</button>
+      </div>
+      <p class="note" id="mat-note">
+        앞·뒷면 인쇄의 <b>어두운 잉크(로고·BROWN·04–12·Sip the timeless. 등)</b>를
+        픽셀 휘도로 자동 추출해, 그 영역에만 박 레이어가 올라갑니다.
+        모델을 돌리면 박이 빛을 받아 각도에 따라 반짝입니다.
+      </p>
+    </section>
+
+    <!-- 표시 -->
+    <section class="group">
+      <h2>표시</h2>
+      <label class="switch">
+        <span>수치(치수선) 표시</span>
+        <input type="checkbox" id="t-dims" />
+        <i aria-hidden="true"></i>
+      </label>
+      <p class="note">가로 145 mm · 높이 400 mm · 옆면 85 mm</p>
+    </section>
+
+    <!-- 인쇄면 -->
+    <section class="group">
+      <h2>인쇄면 <span class="unit">2면</span></h2>
+      <div class="face-row">
+        <figure class="face">
+          <img src="front.png?v=1" alt="전면 인쇄면" />
+          <figcaption>앞면 — 로고 · BROWN · 04–12 · 커피기업</figcaption>
+        </figure>
+        <figure class="face">
+          <img src="back.png?v=1" alt="후면 인쇄면" />
+          <figcaption>뒷면 — 제품 정보표시 · 분리배출 마크</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer class="panel-foot">
+      <p><b>RUENDI</b> PACKAGE DESIGN STUDIO</p>
+      <p class="muted">수치는 인쇄 사양 기준이며, 필름·내용물 충진 상태에 따라 실물 실루엣은 달라질 수 있습니다.</p>
+    </footer>
+  </aside>
+</div>
+
+<script>
+  // CDN/스크립트 로딩 실패를 사용자에게 바로 알리기 위한 워치독
+  window.__ready = false;
+  window.__errors = [];
+  window.addEventListener('error', function (e) {
+    window.__errors.push(String((e && e.message) || e));
+  }, true);
+  function bootError(msg) {
+    var box = document.getElementById('boot-error');
+    var p = document.getElementById('boot-error-msg');
+    var ld = document.getElementById('loading');
+    if (p) p.textContent = msg || '';
+    if (box) box.hidden = false;
+    if (ld) ld.style.display = 'none';
+  }
+  window.__bootError = bootError;
+  window.addEventListener('error', function (e) {
+    if (!window.__ready) bootError((e && e.message) || '알 수 없는 오류');
+  }, true);
+  setTimeout(function () {
+    if (!window.__ready) bootError('three.js 모듈을 20초 안에 불러오지 못했습니다.');
+  }, 20000);
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
