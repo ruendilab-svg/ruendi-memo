@@ -580,14 +580,14 @@ function buildDims() {
   line(new THREE.Vector3(-halfW, 1, zW), new THREE.Vector3(halfW, 1, zW));
   line(new THREE.Vector3(-halfW, 1, zW - 12), new THREE.Vector3(-halfW, 1, zW + 6), false);
   line(new THREE.Vector3(halfW, 1, zW - 12), new THREE.Vector3(halfW, 1, zW + 6), false);
-  dimLabel('가로 145 mm', 0, 1, zW + 20, 18);
+  dimLabel('가로 145 mm', 0, 30, zW + 18, 17);
 
   // 옆면 85 mm
   const xD = halfW + off;
   line(new THREE.Vector3(xD, 1, -halfD), new THREE.Vector3(xD, 1, halfD));
   line(new THREE.Vector3(xD - 12, 1, -halfD), new THREE.Vector3(xD + 6, 1, -halfD), false);
   line(new THREE.Vector3(xD - 12, 1, halfD), new THREE.Vector3(xD + 6, 1, halfD), false);
-  dimLabel('옆면 85 mm', xD + 28, 1, 0, 18);
+  dimLabel('옆면 85 mm', xD + 26, 30, 0, 17);
 
   // 높이 400 mm
   const xH = -halfW - off;
@@ -595,7 +595,7 @@ function buildDims() {
   line(new THREE.Vector3(xH, 0, zH), new THREE.Vector3(xH, DIM.H, zH));
   line(new THREE.Vector3(xH - 12, 0, zH), new THREE.Vector3(xH + 6, 0, zH), false);
   line(new THREE.Vector3(xH - 12, DIM.H, zH), new THREE.Vector3(xH + 6, DIM.H, zH), false);
-  dimLabel('높이 400 mm', xH - 26, DIM.H / 2, zH, 18);
+  dimLabel('높이 400 mm', xH - 24, DIM.H / 2, zH, 17);
 }
 
 /* ---------------------------------------------------------- 카메라 프리셋 */
@@ -647,7 +647,7 @@ function setView(name, animate = true) {
   state.view = name;
   const dir = new THREE.Vector3(...v.dir).normalize();
   const target = new THREE.Vector3(0, DIM.H * 0.5 - 4, 0);
-  const dist = fitDistance(dir) * v.pad * (state.dims ? 1.14 : 1);
+  const dist = fitDistance(dir) * v.pad * (state.dims ? 1.20 : 1);
   const toPos = dir.clone().multiplyScalar(dist).add(target);
   if (!animate) {
     camera.position.copy(toPos);
