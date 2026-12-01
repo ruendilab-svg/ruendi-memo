@@ -148,7 +148,10 @@ controls.zoomSpeed = 0.9;
 controls.panSpeed = 0.7;
 controls.minDistance = 110;
 controls.maxDistance = 4200;
-controls.maxPolarAngle = Math.PI * 0.5 - 0.015;
+// 상하좌우 완전 360도 회전: 수평선(π/2) 제한을 풀어 박스 밑면까지 볼 수 있게 한다.
+// 정확히 π는 카메라 up 벡터와 정면이 겹쳐 시점이 튀므로 0.02rad만 남긴다.
+controls.minPolarAngle = 0;
+controls.maxPolarAngle = Math.PI - 0.02;
 controls.target.set(0, 40, 0);
 
 /* --- 조명 --- */
@@ -181,7 +184,7 @@ scene.add(rim);
 /* 바닥 그림자 */
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(8000, 8000),
-  new THREE.ShadowMaterial({ color: 0x2a241c, opacity: 0.12 })
+  new THREE.ShadowMaterial({ color: 0x2a241c, opacity: 0.12, side: THREE.FrontSide })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = FLOOR_Y;
@@ -416,7 +419,8 @@ function buildModel() {
     const shTex = track(new THREE.CanvasTexture(makeContactShadow()));
     shTex.colorSpace = THREE.SRGBColorSpace;
     const mat = track(new THREE.MeshBasicMaterial({
-      map: shTex, transparent: true, opacity: 0.5, depthWrite: false, color: 0x3a3026
+      map: shTex, transparent: true, opacity: 0.5, depthWrite: false, color: 0x3a3026,
+      side: THREE.FrontSide // 밑에서 볼 때 이 평면이 박스 밑면을 가리지 않도록 단면 유지
     }));
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.9, D * 1.9), mat);
     sh.rotation.x = -Math.PI / 2;
