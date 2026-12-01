@@ -21,6 +21,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   height: 100%;
@@ -80,17 +82,28 @@ body { overflow: hidden; }
 .viewer-hud {
   position: absolute;
   top: 16px; right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
   padding: 7px 12px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, .78);
   border: 1px solid rgba(28, 26, 23, .07);
   backdrop-filter: blur(8px);
-  font-size: 12px;
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   letter-spacing: .02em;
   color: var(--ink-2);
   z-index: 2;
   pointer-events: none;
+  max-width: 58%;
+}
+.viewer-hud strong {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .02em;
+  color: var(--ink);
 }
 
 .viewer-hint {
@@ -391,11 +404,64 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 }
 .note b { color: var(--ink-2); font-weight: 650; }
 
+/* --- 패키지 타입 선택 --- */
+.types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.type-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  padding: 7px 9px 8px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .14s, border-color .14s, color .14s, transform .1s;
+  min-width: 0;
+}
+.type-btn b {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 620;
+  color: var(--ink);
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.type-btn small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.type-btn:hover { background: #fbfaf8; border-color: #d9d3c8; }
+.type-btn:active { transform: scale(.985); }
+.type-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.type-btn.active b { color: #fff; }
+.type-btn.active small { color: rgba(255, 255, 255, .62); }
+
 /* --- 재질 스와치 --- */
-.swatches {
+.swatches { display: flex; flex-direction: column; gap: 10px; }
+.swatch-head {
+  margin: 0 0 6px;
+  font-size: 10px;
+  letter-spacing: .04em;
+  color: var(--ink-3);
+}
+.swatch-row {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 7px;
+  gap: 6px;
 }
 .swatch {
   appearance: none;
@@ -408,18 +474,19 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
   align-items: center;
   gap: 5px;
   font-family: inherit;
+  min-width: 0;
 }
 .swatch .dot {
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 9px;
-  border: 1px solid rgba(28, 26, 23, .12);
+  border-radius: 8px;
+  border: 1px solid rgba(28, 26, 23, .13);
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, .35);
   transition: box-shadow .16s ease, transform .12s ease;
 }
-.swatch span {
-  font-size: 9.5px;
-  line-height: 1.2;
+.swatch .lbl {
+  font-size: 9px;
+  line-height: 1.18;
   color: var(--ink-3);
   text-align: center;
   word-break: keep-all;
@@ -428,7 +495,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 .swatch.active .dot {
   box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink);
 }
-.swatch.active span { color: var(--ink); font-weight: 650; }
+.swatch.active .lbl { color: var(--ink); font-weight: 650; }
 
 /* --- 업로드 --- */
 .upload {
@@ -524,12 +591,16 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
   .viewer-hint { font-size: 10.5px; padding: 6px 12px; bottom: 12px; white-space: normal; max-width: 92%; text-align: center; }
   .viewer-badge { top: 14px; left: 14px; font-size: 10px; }
   .viewer-hud { top: 12px; right: 14px; font-size: 11px; padding: 6px 10px; }
-  .swatches { gap: 9px; }
-  .swatch span { font-size: 9px; }
+  .swatch .lbl { font-size: 9px; }
+  .types { gap: 7px; }
+  .type-btn { padding: 8px 9px; }
+  .type-btn b { font-size: 12px; }
+  .swatch-row { gap: 7px; }
 }
 
 @media (max-width: 380px) {
-  .swatch span { font-size: 8.5px; }
+  .swatch .lbl { font-size: 8.5px; }
+  .type-btn b { font-size: 11px; }
   .btn-row { gap: 4px; }
   .btn { font-size: 11px; }
 }

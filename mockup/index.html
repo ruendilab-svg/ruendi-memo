@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>RUENDI — 인터랙티브 3D 패키지 목업 (테스트)</title>
-<meta name="description" content="RUENDI 패키지 디자인 스튜디오의 인터랙티브 3D 패키지 목업 테스트 버전. 클라이언트와 인쇄소가 같은 화면을 보며 치수·재질·인쇄면을 확인합니다." />
+<title>RUENDI — 인터랙티브 3D 패키지 목업</title>
+<meta name="description" content="RUENDI 패키지 디자인 스튜디오의 인터랙티브 3D 패키지 목업. 단상자·싸바리·원형통·크림자·튜브·스탠드업 파우치·3방 비닐 파우치·건기식 스틱 8종을 치수·재질·인쇄면과 함께 확인합니다." />
+<meta name="theme-color" content="#f6f4ef" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23201f1c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23f6f4ef' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="style.css?v=2" />
+<link rel="stylesheet" href="style.css?v=3" />
 <link rel="preconnect" href="https://unpkg.com" />
 </head>
 <body>
@@ -18,11 +19,12 @@
     <div class="viewer-badge">
       <span class="brand">RUENDI</span>
       <span class="dot"></span>
-      <span>3D 목업 테스트</span>
+      <span>3D 패키지 목업</span>
     </div>
 
     <div class="viewer-hud" id="hud">
-      <span id="hud-size">220 × 120 × 85 mm</span>
+      <strong id="hud-type">단상자</strong>
+      <span id="hud-size">70 × 70 × 130 mm</span>
     </div>
 
     <div class="viewer-hint" id="hint">
@@ -45,13 +47,19 @@
         <p class="eyebrow">PACKAGE DESIGN STUDIO</p>
         <h1>3D 패키지 목업</h1>
       </div>
-      <span class="chip">TEST v0.1</span>
+      <span class="chip">TEST v0.2</span>
     </header>
 
-    <!-- 뚜껑 열기 -->
+    <!-- 패키지 타입 -->
     <section class="group">
+      <h2>패키지 타입 <span class="unit">8종</span></h2>
+      <div class="types" id="types" role="radiogroup" aria-label="패키지 타입"></div>
+    </section>
+
+    <!-- 뚜껑 / 캡 열기 -->
+    <section class="group" id="grp-open">
       <div class="group-head">
-        <h2>뚜껑 열기</h2>
+        <h2 id="open-title">뚜껑 열기</h2>
         <output class="value" id="open-out">0%</output>
       </div>
       <input type="range" id="open" min="0" max="100" step="1" value="0" class="range range-accent" aria-label="뚜껑 열기" />
@@ -71,12 +79,12 @@
     <!-- 표시 옵션 -->
     <section class="group">
       <h2>표시</h2>
-      <label class="switch">
-        <span>뚜껑 표시</span>
+      <label class="switch" id="sw-lid-row">
+        <span id="sw-lid-label">뚜껑 표시</span>
         <input type="checkbox" id="t-lid" checked />
         <i aria-hidden="true"></i>
       </label>
-      <label class="switch">
+      <label class="switch" id="sw-tray-row">
         <span>내부 트레이</span>
         <input type="checkbox" id="t-tray" checked />
         <i aria-hidden="true"></i>
@@ -91,59 +99,26 @@
     <!-- 치수 -->
     <section class="group">
       <h2>치수 <span class="unit">mm</span></h2>
-
-      <div class="field" data-field="W">
-        <div class="field-head"><label for="W-range">가로 <em>W</em></label><input type="number" id="W-num" min="60" max="400" step="1" value="220" /></div>
-        <input type="range" id="W-range" min="60" max="400" step="1" value="220" />
-      </div>
-
-      <div class="field" data-field="D">
-        <div class="field-head"><label for="D-range">세로 <em>D</em></label><input type="number" id="D-num" min="40" max="400" step="1" value="120" /></div>
-        <input type="range" id="D-range" min="40" max="400" step="1" value="120" />
-      </div>
-
-      <div class="field" data-field="H">
-        <div class="field-head"><label for="H-range">높이 <em>H</em></label><input type="number" id="H-num" min="40" max="300" step="1" value="85" /></div>
-        <input type="range" id="H-range" min="40" max="300" step="1" value="85" />
-      </div>
-
-      <div class="field" data-field="LH">
-        <div class="field-head"><label for="LH-range">뚜껑 높이 <em>LH</em></label><input type="number" id="LH-num" min="10" max="150" step="1" value="35" /></div>
-        <input type="range" id="LH-range" min="10" max="150" step="1" value="35" />
-      </div>
-
-      <p class="note">지류 두께 <b>2 mm</b> 기준 · 전체 높이는 하짝 + 상짝 합산입니다.</p>
+      <div id="fields"></div>
+      <p class="note" id="dim-note"></p>
     </section>
 
     <!-- 재질 -->
     <section class="group">
-      <h2>종이 재질</h2>
-      <div class="swatches" id="swatches" role="radiogroup" aria-label="종이 재질"></div>
+      <h2>재질 <span class="unit" id="mat-unit">7종</span></h2>
+      <div class="swatches" id="swatches" role="radiogroup" aria-label="재질"></div>
     </section>
 
     <!-- 디자인 업로드 -->
     <section class="group">
       <h2>디자인 이미지 테스트</h2>
-      <div class="upload" data-face="top">
-        <div class="upload-label"><span>윗면</span><small id="top-file">샘플 그래픽</small></div>
-        <div class="upload-actions">
-          <label class="btn btn-file">파일 선택<input type="file" accept="image/png,image/jpeg,image/webp" id="top-input" /></label>
-          <button type="button" class="btn btn-ghost" data-reset-face="top">초기화</button>
-        </div>
-      </div>
-      <div class="upload" data-face="front">
-        <div class="upload-label"><span>앞면</span><small id="front-file">샘플 그래픽</small></div>
-        <div class="upload-actions">
-          <label class="btn btn-file">파일 선택<input type="file" accept="image/png,image/jpeg,image/webp" id="front-input" /></label>
-          <button type="button" class="btn btn-ghost" data-reset-face="front">초기화</button>
-        </div>
-      </div>
-      <p class="note">PNG·JPG 업로드 시 해당 면에 비율을 맞춰 바로 입혀집니다. (앞면은 상·하짝 모두 적용)</p>
+      <div id="uploads"></div>
+      <p class="note" id="upload-note">PNG·JPG 업로드 시 해당 면 비율에 맞춰 바로 입혀집니다.</p>
     </section>
 
     <footer class="panel-foot">
       <p><b>RUENDI</b> PACKAGE DESIGN STUDIO</p>
-      <p class="muted">테스트 버전 · 수치는 참고용이며 인쇄 실측과 다를 수 있습니다.</p>
+      <p class="muted">수치는 참고용이며 인쇄 실측과 다를 수 있습니다.</p>
     </footer>
   </aside>
 </div>
@@ -153,6 +128,10 @@
 <script>
   // CDN/스크립트 로딩 실패를 사용자에게 바로 알리기 위한 워치독
   window.__ready = false;
+  window.__errors = [];
+  window.addEventListener('error', function (e) {
+    window.__errors.push(String((e && e.message) || e));
+  });
   function bootError(msg) {
     var box = document.getElementById('boot-error');
     var p = document.getElementById('boot-error-msg');
@@ -178,6 +157,6 @@
   }
 }
 </script>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
