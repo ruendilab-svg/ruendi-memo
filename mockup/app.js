@@ -633,14 +633,15 @@ function setView(name) {
 }
 
 /* ---------------------------------------------------------- UI */
-function syncDimInputs() {
+function syncDimInputs(skipNum) {
   ['W', 'D', 'H', 'LH'].forEach(k => {
     $('' + k + '-range').value = String(state[k]);
-    $('' + k + '-num').value = String(state[k]);
+    // 입력 중인 숫자칸은 덮어쓰지 않는다(자릿수 입력이 최소/최대값으로 튀는 문제 방지)
+    if (k !== skipNum) $('' + k + '-num').value = String(state[k]);
   });
 }
 
-function setDim(key, raw) {
+function setDim(key, raw, opts) {
   let v = Math.round(Number(raw));
   if (!isFinite(v)) return;
   const [lo, hi] = DIM_RANGE[key];
@@ -655,14 +656,27 @@ function setDim(key, raw) {
     if (state.LH < DIM_RANGE.LH[0]) { state.LH = DIM_RANGE.LH[0]; state.H = state.LH + MIN_BODY; }
   }
 
-  syncDimInputs();
+  syncDimInputs(opts && opts.keepField ? key : undefined);
   scheduleRebuild();
 }
 
 ['W', 'D', 'H', 'LH'].forEach(k => {
   $('' + k + '-range').addEventListener('input', e => setDim(k, e.target.value));
-  $('' + k + '-num').addEventListener('input', e => setDim(k, e.target.value));
-  $('' + k + '-num').addEventListener('blur', () => syncDimInputs());
+  const num = $('' + k + '-num');
+
+  // 타이핑 중: 범위 안의 값일 때만, 입력칸을 다시 쓰지 않고 반영한다.
+  num.addEventListener('input', e => {
+    const [lo, hi] = DIM_RANGE[k];
+    const raw = e.target.value;
+    const v = Number(raw);
+    if (String(raw).trim() !== '' && isFinite(v) && v >= lo && v <= hi) {
+      setDim(k, v, { keepField: true });
+    }
+  });
+
+  // 확정(Enter·포커스 아웃): 범위로 clamp한 뒤 입력칸을 실제 값으로 정리한다.
+  num.addEventListener('change', e => setDim(k, e.target.value));
+  num.addEventListener('blur', () => syncDimInputs());
 });
 
 $('open').addEventListener('input', e => {
